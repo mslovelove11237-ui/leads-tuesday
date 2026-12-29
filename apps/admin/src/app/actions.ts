@@ -55,6 +55,7 @@ export async function adminLogout(): Promise<void> {
 }
 
 export async function getLeads(): Promise<Lead[]> {
+  await requireAdmin()
   return db.select().from(leads).orderBy(desc(leads.createdAt))
 }
 
@@ -62,6 +63,7 @@ export async function updateLead(
   id: number,
   data: LeadData
 ): Promise<{ success: true } | { success: false; errors: FormErrors }> {
+  await requireAdmin()
   const errors = validate(data)
   if (Object.keys(errors).length > 0) return { success: false, errors }
   try {
@@ -74,6 +76,7 @@ export async function updateLead(
 }
 
 export async function deleteLead(id: number): Promise<void> {
+  await requireAdmin()
   try {
     await db.delete(leads).where(eq(leads.id, id)).returning({ id: leads.id })
   } catch {
